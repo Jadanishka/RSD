@@ -9,6 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import com.ua.boardgames.web.dto.PageDto;
 
 @RestController
 @RequestMapping("/api/boardgames")
@@ -24,6 +28,17 @@ public class BoardGameController {
         return service.findAll(category);
     }
 
+    @GetMapping("/page")
+    public PageDto<BoardGameCardDto> page(@RequestParam(required = false) String category,
+                                          @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        return service.page(category, pageable);
+    }
+    @GetMapping("/affordable")
+    public List<BoardGameCardDto> affordable() { return service.affordable(); }
+    @GetMapping("/count")
+    public Map<String, Long> count(@RequestParam String category) {
+        return Map.of("count", service.countByCategory(category));
+    }
     @GetMapping("/{id}")
     public BoardGameDetailDto getOne(@PathVariable Long id) {
         return service.findById(id);

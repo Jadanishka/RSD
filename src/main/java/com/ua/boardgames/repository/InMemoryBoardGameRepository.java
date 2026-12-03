@@ -3,12 +3,16 @@ package com.ua.boardgames.repository;
 import com.ua.boardgames.domain.BoardGame;
 import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.math.BigDecimal;
+import org.springframework.data.domain.*;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 @Repository
+@org.springframework.context.annotation.Profile("inmemory")
 public class InMemoryBoardGameRepository implements BoardGameRepository {
     private final Map<Long, BoardGame> games = new LinkedHashMap<>();
     private long nextId = 1;
@@ -52,4 +56,31 @@ public class InMemoryBoardGameRepository implements BoardGameRepository {
     public synchronized void deleteAll() {
         games.clear();
     }
+    public synchronized Page<BoardGame> findPage(String category, Pageable pageable) {
+        List<BoardGame> list = category == null || category.isBlank() ? findAll() : findByCategory(category);
+        Comparator<BoardGame> comparator = (a, b) -> 0;
+        for (Sort.Order order : pageable.getSort()) {
+            Comparator<BoardGame> next = switch (order.getProperty()) {
+                case "id" -> Comparator.comparing(BoardGame::getId);
+                case "title" -> Comparator.comparing(BoardGame::getTitle);
+                case "category" -> Comparator.comparing(BoardGame::getCategory);
+                case "price" -> Comparator.comparing(BoardGame::getPrice);
+                case "minPlayers" -> Comparator.comparing(BoardGame::getMinPlayers);
+                case "maxPlayers" -> Comparator.comparing(BoardGame::getMaxPlayers);
+                case "durationMinutes" -> Comparator.comparing(BoardGame::getDurationMinutes);
+                case "coverUrl" -> Comparator.comparing(BoardGame::getCoverUrl, Comparator.nullsLast(Comparator.naturalOrder()));
+                case "description" -> Comparator.comparing(BoardGame::getDescription, Comparator.nullsLast(Comparator.naturalOrder()));
+                default -> throw new IllegalArgumentException("Unknown sort field");
+            };
+            comparator = comparator.thenComparing(order.isAscending() ? next : next.reversed());
+        }
+        list.sort(comparator);
+        int start = (int) Math.min(pageable.getOffset(), list.size());
+        int end = (int) Math.min((long) start + pageable.getPageSize(), list.size());
+        return new PageImpl<>(list.subList(start, end), pageable, list.size());
+    }
+    public synchronized List<BoardGame> findAffordable() {
+        return findAll().stream().filter(g -> g.getPrice().compareTo(new BigDecimal("1000")) <= 0).toList();
+    }
+    public synchronized long countByCategory(String category) { return findByCategory(category).size(); }
 }

@@ -1,0 +1,13 @@
+databaseChangeLog:
+- changeSet:
+    id: '003'
+    author: boardgames
+    changes:
+    - createView:
+        viewName: affordable_board_games
+        selectQuery: SELECT * FROM board_games WHERE price <= 1000
+    - sql:
+        splitStatements: false
+        sql: CREATE FUNCTION count_board_games_by_category(p_category text) RETURNS
+          bigint LANGUAGE sql STABLE AS $$ SELECT count(*) FROM board_games WHERE
+          lower(category) = lower(p_category); $$;

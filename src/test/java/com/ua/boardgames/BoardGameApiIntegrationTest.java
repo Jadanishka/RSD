@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class BoardGameApiIntegrationTest {
+class BoardGameApiIntegrationTest extends PostgresIntegrationBase {
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -83,5 +83,33 @@ class BoardGameApiIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400)).andExpect(jsonPath("$.details.title").exists())
                 .andExpect(jsonPath("$.details.category").exists()).andExpect(jsonPath("$.details.price").exists());
         mockMvc.perform(get("/api/boardgames")).andExpect(jsonPath("$.length()").value(0));
+    }
+    @Test
+    void paginationAndSorting() throws Exception {
+        for (int i = 1; i <= 25; i++) {
+            mockMvc.perform(post("/api/boardgames").contentType(MediaType.APPLICATION_JSON)
+                    .content(body("Game " + i, "Strategy", String.valueOf(i * 100))))
+                    .andExpect(status().isCreated());
+        }
+        mockMvc.perform(get("/api/boardgames/page").param("page", "0").param("size", "10").param("sort", "price,desc"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content.length()").value(10))
+                .andExpect(jsonPath("$.totalElements").value(25)).andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.content[0].price").value(2500));
+        mockMvc.perform(get("/api/boardgames/page").param("page", "1").param("size", "10").param("sort", "price,desc"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.content[0].price").value(1500));
+    }
+    @Test
+    void paginatedFilterAndDatabaseObjects() throws Exception {
+        givenGame("Chess", "Strategy");
+        givenGame("Dixit", "Creative");
+        mockMvc.perform(post("/api/boardgames").contentType(MediaType.APPLICATION_JSON)
+                .content(body("Expensive", "Strategy", "2000"))).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/boardgames/page").param("category", "strategy"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2));
+        mockMvc.perform(get("/api/boardgames/affordable"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
+        mockMvc.perform(get("/api/boardgames/count").param("category", "strategy"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.count").value(2));
     }
 }

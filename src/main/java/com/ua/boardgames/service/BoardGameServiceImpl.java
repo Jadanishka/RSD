@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.*;
+import com.ua.boardgames.web.dto.PageDto;
 
 @Service
 public class BoardGameServiceImpl implements BoardGameService {
@@ -63,4 +65,13 @@ public class BoardGameServiceImpl implements BoardGameService {
         findById(id);
         repository.deleteById(id);
     }
+    @Override
+    public PageDto<BoardGameCardDto> page(String category, Pageable pageable) {
+        Page<BoardGameCardDto> page = repository.findPage(category, pageable).map(mapper::toCard);
+        return new PageDto<>(page.getContent(), page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
+    }
+    @Override
+    public List<BoardGameCardDto> affordable() { return repository.findAffordable().stream().map(mapper::toCard).toList(); }
+    @Override
+    public long countByCategory(String category) { return repository.countByCategory(category); }
 }
