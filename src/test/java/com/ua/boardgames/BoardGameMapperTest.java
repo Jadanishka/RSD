@@ -28,6 +28,9 @@ class BoardGameMapperTest {
     void toDomain() {
         BoardGameRequest request = new BoardGameRequest("Chess", "Strategy", 2, 2, 30,
                 new BigDecimal("500"), "/images/azul.svg", "Test game");
-        assertEquals(mapper.toDetail(game), mapper.toDetail(mapper.toDomain(7L, request)));
+        BoardGame mapped = mapper.toDomain(request);
+        assertNull(mapped.getId());
+        mapped.setId(7L);
+        assertEquals(mapper.toDetail(game), mapper.toDetail(mapped));
     }
 }

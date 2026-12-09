@@ -19,7 +19,11 @@ class BoardGameServiceImplTest {
     private final BoardGameService service = new BoardGameServiceImpl(repository, new BoardGameMapper());
     private final BoardGameRequest request = new BoardGameRequest("Chess", "Strategy", 2, 2, 30,
             new BigDecimal("500"), "/images/azul.svg", "Test game");
-    private final BoardGame game = new BoardGameMapper().toDomain(12L, request);
+    private final BoardGame game = new BoardGameMapper().toDomain(request);
+
+    {
+        game.setId(12L);
+    }
 
     @Test
     void findAll() {
