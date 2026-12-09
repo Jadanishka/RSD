@@ -67,7 +67,7 @@ class BoardGameControllerTest {
     }
 
     @Test
-    void delete_returnsNoContent() throws Exception {
+    void delete() throws Exception {
         mockMvc.perform(delete("/api/boardgames/7")).andExpect(status().isNoContent())
                 .andExpect(content().string(""));
         verify(service).delete(7L);

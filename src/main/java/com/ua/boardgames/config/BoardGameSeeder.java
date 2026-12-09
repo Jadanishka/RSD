@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 
 @Component
-@org.springframework.context.annotation.Profile("inmemory")
 public class BoardGameSeeder implements ApplicationRunner {
     private final BoardGameRepository repository;
 

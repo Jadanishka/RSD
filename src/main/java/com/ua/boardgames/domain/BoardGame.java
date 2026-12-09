@@ -1,27 +1,17 @@
 package com.ua.boardgames.domain;
 
 import java.math.BigDecimal;
-import jakarta.persistence.*;
 
-@Entity
-@Table(name = "board_games")
 public class BoardGame {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String title;
     private String category;
     private Integer minPlayers;
     private Integer maxPlayers;
     private Integer durationMinutes;
-    @Column(precision = 19, scale = 2)
     private BigDecimal price;
     private String coverUrl;
-    @Column(columnDefinition = "text")
     private String description;
-
-    protected BoardGame() {
-    }
 
     public BoardGame(Long id, String title, String category, Integer minPlayers,
                      Integer maxPlayers, Integer durationMinutes, BigDecimal price,
@@ -75,5 +65,37 @@ public class BoardGame {
 
     public String getDescription() {
         return description;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public void setMinPlayers(Integer minPlayers) {
+        this.minPlayers = minPlayers;
+    }
+
+    public void setMaxPlayers(Integer maxPlayers) {
+        this.maxPlayers = maxPlayers;
+    }
+
+    public void setDurationMinutes(Integer durationMinutes) {
+        this.durationMinutes = durationMinutes;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
+
+    public void setCoverUrl(String coverUrl) {
+        this.coverUrl = coverUrl;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }
