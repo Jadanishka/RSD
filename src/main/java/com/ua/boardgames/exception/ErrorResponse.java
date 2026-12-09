@@ -1,6 +1,6 @@
 package com.ua.boardgames.exception;
 
-import java.util.Map;
+import java.util.List;
 
-public record ErrorResponse(int status, String error, String message, Map<String, String> details) {
+public record ErrorResponse(int status, String error, String message, List<String> details) {
 }

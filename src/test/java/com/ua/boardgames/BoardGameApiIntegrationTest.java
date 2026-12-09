@@ -70,7 +70,7 @@ class BoardGameApiIntegrationTest {
         mockMvc.perform(delete("/api/boardgames/{id}", id)).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/boardgames/{id}", id)).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404)).andExpect(jsonPath("$.error").value("Not Found"))
-                .andExpect(jsonPath("$.message").isNotEmpty()).andExpect(jsonPath("$.details").isMap());
+                .andExpect(jsonPath("$.message").isNotEmpty()).andExpect(jsonPath("$.details").isArray());
         mockMvc.perform(put("/api/boardgames/{id}", id).contentType(MediaType.APPLICATION_JSON)
                 .content(body("Chess", "Strategy", "500"))).andExpect(status().isNotFound());
         mockMvc.perform(delete("/api/boardgames/{id}", id)).andExpect(status().isNotFound());
@@ -80,8 +80,8 @@ class BoardGameApiIntegrationTest {
     void invalidData() throws Exception {
         mockMvc.perform(post("/api/boardgames").contentType(MediaType.APPLICATION_JSON)
                 .content(body("", "", "-1"))).andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400)).andExpect(jsonPath("$.details.title").exists())
-                .andExpect(jsonPath("$.details.category").exists()).andExpect(jsonPath("$.details.price").exists());
+                .andExpect(jsonPath("$.status").value(400)).andExpect(jsonPath("$.details", org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.startsWith("title:"))))
+                .andExpect(jsonPath("$.details", org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.startsWith("category:")))).andExpect(jsonPath("$.details", org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.startsWith("price:"))));
         mockMvc.perform(get("/api/boardgames")).andExpect(jsonPath("$.length()").value(0));
     }
 }
