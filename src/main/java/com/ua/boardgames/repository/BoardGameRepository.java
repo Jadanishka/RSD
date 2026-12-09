@@ -16,4 +16,5 @@ public interface BoardGameRepository {
     Page<BoardGame> findPage(String category, Pageable pageable);
     List<BoardGame> findAffordable();
     long countByCategory(String category);
+    List<BoardGame> searchFullText(String q);
 }

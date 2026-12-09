@@ -39,6 +39,10 @@ public class BoardGameController {
     public Map<String, Long> count(@RequestParam String category) {
         return Map.of("count", service.countByCategory(category));
     }
+    @GetMapping("/search")
+    public List<BoardGameCardDto> search(@RequestParam String q) {
+        return service.search(q);
+    }
     @GetMapping("/{id}")
     public BoardGameDetailDto getOne(@PathVariable Long id) {
         return service.findById(id);

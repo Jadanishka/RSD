@@ -24,4 +24,5 @@ public class JpaBoardGameRepositoryAdapter implements BoardGameRepository {
     }
     public List<BoardGame> findAffordable() { return jpa.findAffordable(); }
     public long countByCategory(String category) { return jpa.countCategory(category); }
+    public List<BoardGame> searchFullText(String q) { return jpa.searchFullText(q); }
 }
