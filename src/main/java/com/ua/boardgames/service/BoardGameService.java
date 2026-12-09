@@ -16,4 +16,5 @@ public interface BoardGameService {
     List<BoardGameCardDto> affordable();
     long countByCategory(String category);
     BoardGameDetailDto findById(Long id);
+    List<BoardGameCardDto> search(String q);
 }

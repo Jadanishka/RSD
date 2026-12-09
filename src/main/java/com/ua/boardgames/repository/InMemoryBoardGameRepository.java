@@ -83,4 +83,13 @@ public class InMemoryBoardGameRepository implements BoardGameRepository {
         return findAll().stream().filter(g -> g.getPrice().compareTo(new BigDecimal("1000")) <= 0).toList();
     }
     public synchronized long countByCategory(String category) { return findByCategory(category).size(); }
+    public synchronized List<BoardGame> searchFullText(String q) {
+        List<String> terms = words(q);
+        if (terms.isEmpty()) return List.of();
+        return games.values().stream().filter(g -> words(g.getTitle() + " " + g.getDescription()).containsAll(terms))
+                .sorted(Comparator.<BoardGame>comparingLong(g -> words(g.getTitle() + " " + g.getDescription()).stream().filter(terms::contains).count()).reversed().thenComparing(BoardGame::getId)).toList();
+    }
+    private List<String> words(String text) {
+        return java.util.Arrays.stream(text.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+")).filter(s -> !s.isBlank()).toList();
+    }
 }
