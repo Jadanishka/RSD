@@ -1,0 +1,22 @@
+databaseChangeLog:
+- changeSet:
+    id: '004'
+    author: boardgames
+    changes:
+    - sql:
+        sql: ALTER TABLE board_games ADD COLUMN search_vector tsvector;
+    - sql:
+        sql: UPDATE board_games SET search_vector = to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(description, ''));
+    - sql:
+        sql: CREATE INDEX idx_board_games_search ON board_games USING GIN (search_vector);
+    - sql:
+        splitStatements: false
+        sql: |
+          CREATE FUNCTION board_games_search_update() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            NEW.search_vector := to_tsvector('simple', coalesce(NEW.title, '') || ' ' || coalesce(NEW.description, ''));
+            RETURN NEW;
+          END;
+          $$;
+    - sql:
+        sql: CREATE TRIGGER board_games_search_trigger BEFORE INSERT OR UPDATE ON board_games FOR EACH ROW EXECUTE FUNCTION board_games_search_update();

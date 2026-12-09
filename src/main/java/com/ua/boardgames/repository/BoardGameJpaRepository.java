@@ -13,4 +13,10 @@ public interface BoardGameJpaRepository extends JpaRepository<BoardGame, Long> {
     List<BoardGame> findAffordable();
     @Query(value = "SELECT count_board_games_by_category(:category)", nativeQuery = true)
     long countCategory(@Param("category") String category);
+    @Query(value = """
+        SELECT * FROM board_games
+        WHERE search_vector @@ plainto_tsquery('simple', :q)
+        ORDER BY ts_rank(search_vector, plainto_tsquery('simple', :q)) DESC, id
+        """, nativeQuery = true)
+    List<BoardGame> searchFullText(@Param("q") String q);
 }

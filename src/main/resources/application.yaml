@@ -1,6 +1,9 @@
 spring:
   application:
     name: boardgames
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/boardgames}
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/boardgames}
     username: ${DB_USER:boardgames}

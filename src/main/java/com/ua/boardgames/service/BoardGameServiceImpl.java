@@ -74,4 +74,9 @@ public class BoardGameServiceImpl implements BoardGameService {
     public List<BoardGameCardDto> affordable() { return repository.findAffordable().stream().map(mapper::toCard).toList(); }
     @Override
     public long countByCategory(String category) { return repository.countByCategory(category); }
+    @Override
+    public List<BoardGameCardDto> search(String q) {
+        if (q.isBlank()) return List.of();
+        return repository.searchFullText(q).stream().map(mapper::toCard).toList();
+    }
 }
