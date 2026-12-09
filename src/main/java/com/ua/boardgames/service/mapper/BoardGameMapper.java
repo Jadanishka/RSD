@@ -19,8 +19,8 @@ public class BoardGameMapper {
                 game.getDurationMinutes(), game.getPrice(),
                 game.getCoverUrl(), game.getDescription());
     }
-    public BoardGame toDomain(Long id, BoardGameRequest request) {
-        return new BoardGame(id, request.title(), request.category(),
+    public BoardGame toDomain(BoardGameRequest request) {
+        return new BoardGame(null, request.title(), request.category(),
                 request.minPlayers(), request.maxPlayers(), request.durationMinutes(),
                 request.price(), request.coverUrl(), request.description());
     }

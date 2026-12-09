@@ -1,4 +1,4 @@
-package com.ua.boardgames;
+package com.ua.boardgames.service;
 
 import com.ua.boardgames.domain.BoardGame;
 import com.ua.boardgames.web.dto.*;
@@ -9,6 +9,7 @@ import com.ua.boardgames.service.BoardGameServiceImpl;
 import com.ua.boardgames.service.mapper.BoardGameMapper;
 import com.ua.boardgames.exception.BoardGameNotFoundException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import java.util.List;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,10 +17,23 @@ import static org.mockito.Mockito.*;
 
 class BoardGameServiceImplTest {
     private final BoardGameRepository repository = mock(BoardGameRepository.class);
-    private final BoardGameService service = new BoardGameServiceImpl(repository, new BoardGameMapper());
+    private final BoardGameMapper mapper = mock(BoardGameMapper.class);
+    private final BoardGameService service = new BoardGameServiceImpl(repository, mapper);
     private final BoardGameRequest request = new BoardGameRequest("Chess", "Strategy", 2, 2, 30,
             new BigDecimal("500"), "/images/azul.svg", "Test game");
-    private final BoardGame game = new BoardGameMapper().toDomain(12L, request);
+    private final BoardGame game = new BoardGameMapper().toDomain(request);
+
+    {
+        game.setId(12L);
+    }
+
+    @BeforeEach
+    void configureMapper() {
+        BoardGameMapper real = new BoardGameMapper();
+        when(mapper.toCard(any(BoardGame.class))).thenAnswer(call -> real.toCard(call.getArgument(0)));
+        when(mapper.toDetail(any(BoardGame.class))).thenAnswer(call -> real.toDetail(call.getArgument(0)));
+        when(mapper.toDomain(any(BoardGameRequest.class))).thenAnswer(call -> real.toDomain(call.getArgument(0)));
+    }
 
     @Test
     void findAll() {
@@ -39,6 +53,7 @@ class BoardGameServiceImplTest {
     void findOne() {
         when(repository.findById(12L)).thenReturn(Optional.of(game));
         assertEquals(12L, service.findById(12L).id());
+        verify(mapper).toDetail(game);
     }
 
     @Test

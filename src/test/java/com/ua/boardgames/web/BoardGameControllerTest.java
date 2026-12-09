@@ -1,4 +1,4 @@
-package com.ua.boardgames;
+package com.ua.boardgames.web;
 
 import com.ua.boardgames.exception.BoardGameNotFoundException;
 import com.ua.boardgames.service.BoardGameService;
@@ -34,7 +34,8 @@ class BoardGameControllerTest {
         when(service.findAll(null)).thenReturn(List.of(new BoardGameCardDto(7L, "Chess", "Strategy",
                 new BigDecimal("500"), "/images/azul.svg")));
         mockMvc.perform(get("/api/boardgames")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Chess"));
     }
 
     @Test
@@ -67,7 +68,7 @@ class BoardGameControllerTest {
     }
 
     @Test
-    void delete_returnsNoContent() throws Exception {
+    void deleteGame() throws Exception {
         mockMvc.perform(delete("/api/boardgames/7")).andExpect(status().isNoContent())
                 .andExpect(content().string(""));
         verify(service).delete(7L);
@@ -78,7 +79,29 @@ class BoardGameControllerTest {
         when(service.findById(99L)).thenThrow(new BoardGameNotFoundException(99L));
         mockMvc.perform(get("/api/boardgames/99")).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404)).andExpect(jsonPath("$.error").value("Not Found"))
-                .andExpect(jsonPath("$.message").isNotEmpty()).andExpect(jsonPath("$.details").isMap());
+                .andExpect(jsonPath("$.message").isNotEmpty()).andExpect(jsonPath("$.details").isArray());
+    }
+
+    @Test
+    void updateMissing() throws Exception {
+        when(service.update(eq(99L), any(BoardGameRequest.class))).thenThrow(new BoardGameNotFoundException(99L));
+        mockMvc.perform(put("/api/boardgames/99").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void deleteMissing() throws Exception {
+        doThrow(new BoardGameNotFoundException(99L)).when(service).delete(99L);
+        mockMvc.perform(delete("/api/boardgames/99"))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void invalidUpdate() throws Exception {
+        mockMvc.perform(put("/api/boardgames/7").contentType(MediaType.APPLICATION_JSON)
+                .content(body.replace("Chess", "")))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.details").isArray());
+        verifyNoInteractions(service);
     }
 
     @Test
@@ -86,7 +109,7 @@ class BoardGameControllerTest {
         mockMvc.perform(post("/api/boardgames").contentType(MediaType.APPLICATION_JSON)
                 .content(body.replace("Chess", "").replace("500", "-1")))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.details.title").exists()).andExpect(jsonPath("$.details.price").exists());
+                .andExpect(jsonPath("$.details", org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.startsWith("title:")))).andExpect(jsonPath("$.details", org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.startsWith("price:"))));
         verifyNoInteractions(service);
     }
 }
